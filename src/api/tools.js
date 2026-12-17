@@ -88,6 +88,12 @@ export default {
         },
       },
     },
+    search: {
+      url: `/tools/tmi/search`,
+      get: async function (data) {
+        return await http.get(this.url, data)
+      },
+    },
     console: {
       url: `/tools/tmi/console`,
       post: async function (data) {

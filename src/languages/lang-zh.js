@@ -2213,6 +2213,17 @@ export default {
       },
     },
     tmi: {
+      search: {
+        label: '搜索物品 / 实体',
+        placeholder: '输入中文名、英文名或 prefab，多个关键词用空格分隔',
+        history: '最近搜索',
+        clearHistory: '清空历史',
+        clear: '清除搜索',
+        searching: '正在搜索“{keyword}”…',
+        resultSummary: '搜索“{keyword}”，共找到 {total} 个结果',
+        noResult: '未找到相关物品或实体',
+        spawnOne: '生成 1 个',
+      },
       categories: {
         animal: '生物',
         base: '基地',

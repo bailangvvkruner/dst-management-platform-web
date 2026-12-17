@@ -2213,6 +2213,17 @@ export default {
       },
     },
     tmi: {
+      search: {
+        label: 'Search items / entities',
+        placeholder: 'Chinese name, English name or prefab; separate multiple keywords with spaces',
+        history: 'Recent searches',
+        clearHistory: 'Clear history',
+        clear: 'Clear search',
+        searching: 'Searching "{keyword}"…',
+        resultSummary: 'Search "{keyword}", {total} result(s) found',
+        noResult: 'No matching items or entities found',
+        spawnOne: 'Spawn 1',
+      },
       categories: {
         animal: 'animal',
         base: 'base',

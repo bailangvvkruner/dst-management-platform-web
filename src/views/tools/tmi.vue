@@ -80,8 +80,49 @@
           :height="calculateContainerSize()"
           class="d-flex flex-column"
         >
-          <v-card-text>
+          <v-card-text class="d-flex flex-column flex-fill" style="min-height: 0">
+            <div class="tmi-search">
+              <v-text-field
+                v-model="searchKeyword"
+                :label="t('tools.tmi.search.label')"
+                :placeholder="t('tools.tmi.search.placeholder')"
+                prepend-inner-icon="ri-search-line"
+                :loading="searchLoading"
+                clearable
+                hide-details
+                density="compact"
+                variant="outlined"
+                @update:model-value="onSearchInput"
+                @keyup.enter="applySearch(true)"
+                @click:clear="clearSearch"
+              />
+              <div
+                v-if="!isSearching && searchHistory.length > 0"
+                class="tmi-search-history"
+              >
+                <span class="text-caption text-medium-emphasis">{{ t('tools.tmi.search.history') }}</span>
+                <v-chip
+                  v-for="keyword in searchHistory"
+                  :key="keyword"
+                  size="small"
+                  variant="tonal"
+                  closable
+                  @click="useHistoryKeyword(keyword)"
+                  @click:close.stop="removeHistory(keyword)"
+                >
+                  {{ keyword }}
+                </v-chip>
+                <v-btn
+                  size="x-small"
+                  variant="text"
+                  @click="clearHistory"
+                >
+                  {{ t('tools.tmi.search.clearHistory') }}
+                </v-btn>
+              </div>
+            </div>
             <v-tabs
+              v-if="!isSearching"
               v-model="selectedCategory"
               align-tabs="start"
               color="primary"
@@ -96,102 +137,191 @@
                 {{ t(`tools.tmi.categories.${items}`) }}
               </v-tab>
             </v-tabs>
-            <div class="flex-fill overflow-y-auto pa-4 align-self-stretch">
-              <template v-if="categoryItems.length > 0">
-                <div class="items-grid">
-                  <v-tooltip
-                    v-for="item in categoryItems"
-                    :key="item.id"
-                    location="top"
-                  >
-                    <template #activator="{ props }">
-                      <v-img
-                        v-bind="props"
-                        :src="'data:image/png;base64,'+item.image"
-                        class="cursor-pointer tmi-item"
-                        width="64"
-                        height="64"
-                        @click="handleCmd('generate', item.prefab, 1)"
-                        @contextmenu.prevent="handleItemRightClick($event, item)"
-                      >
-                        <template #error>
-                          <div
-                            class="fcc"
-                            style="height: 64px; width: 64px;"
-                          >
-                            <template v-if="globalStore.language === 'zh'">
-                              <span v-if="item.name_zh !== ''">
-                                {{ item.name_zh }}
-                              </span>
-                              <span v-else>
-                                {{ item.prefab }}
-                              </span>
-                            </template>
-                            <template v-if="globalStore.language === 'en'">
-                              <span v-if="item.name_en !== ''">
-                                {{ item.name_en }}
-                              </span>
-                              <span v-else>
-                                {{ item.prefab }}
-                              </span>
-                            </template>
-                          </div>
-                        </template>
-                      </v-img>
-                    </template>
-                    <span>{{ globalStore.language === 'zh' ? item.name_zh : item.name_en }}</span>
-                  </v-tooltip>
-                </div>
-                <v-menu
-                  v-model="showMenu"
-                  :target="[RightClickX, RightClickY]"
-                  location-strategy="connected"
-                  scrim="false"
-                  @focusout="showMenu = false"
-                >
-                  <v-list>
-                    <v-list-item @click="handleMenuItemClick(5)">
-                      <v-list-item-title>
-                        {{ t('tools.tmi.cardItems.menu.list5') }}
-                      </v-list-item-title>
-                    </v-list-item>
-                    <v-list-item @click="handleMenuItemClick(10)">
-                      <v-list-item-title>
-                        {{ t('tools.tmi.cardItems.menu.list10') }}
-                      </v-list-item-title>
-                    </v-list-item>
-                    <v-list-item @click="handleMenuItemClick(99)">
-                      <v-list-item-title>
-                        {{ t('tools.tmi.cardItems.menu.list99') }}
-                      </v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
-              </template>
-              <div
-                v-else-if="itemsLoading"
-                class="fcc"
-                :style="{height: `${calculateContainerSize()-64}px`}"
+            <div
+              v-else
+              class="d-flex align-center flex-wrap ga-2 py-2"
+            >
+              <span class="text-body-2">
+                {{ searchLoading ? t('tools.tmi.search.searching', { keyword: searchKeyword.trim() }) : t('tools.tmi.search.resultSummary', { keyword: searchKeyword.trim(), total: searchTotal }) }}
+              </span>
+              <v-btn
+                size="small"
+                variant="text"
+                prepend-icon="ri-close-line"
+                @click="clearSearch"
               >
-                <v-progress-circular
-                  :size="64"
-                  indeterminate
-                />
-              </div>
-              <div
-                v-else
-                class="d-flex justify-center align-center fill-height text-medium-emphasis"
-              >
-                {{ t('global.noData') }}
-              </div>
+                {{ t('tools.tmi.search.clear') }}
+              </v-btn>
             </div>
+            <div class="flex-fill overflow-y-auto pa-4 align-self-stretch" style="min-height: 0">
+              <template v-if="isSearching">
+                <div
+                  v-if="searchItems.length > 0"
+                  class="tmi-search-results"
+                >
+                  <div
+                    v-for="item in searchItems"
+                    :key="item.id"
+                    class="tmi-search-item"
+                    @click="handleSearchItemClick(item)"
+                    @contextmenu.prevent="handleItemRightClick($event, item)"
+                  >
+                    <v-img
+                      :src="'data:image/png;base64,'+item.image"
+                      width="48"
+                      height="48"
+                      class="flex-shrink-0"
+                    >
+                      <template #error>
+                        <div
+                          class="fcc tmi-search-fallback"
+                        >
+                          {{ itemName(item) }}
+                        </div>
+                      </template>
+                    </v-img>
+                    <div class="tmi-search-meta flex-grow-1">
+                      <div class="text-body-2 font-weight-medium text-truncate">
+                        {{ itemName(item) }}
+                      </div>
+                      <div class="text-caption text-medium-emphasis text-truncate">
+                        {{ item.prefab }}
+                        <span v-if="item.category"> · {{ categoryLabel(item.category) }}</span>
+                      </div>
+                    </div>
+                    <v-btn
+                      size="small"
+                      variant="tonal"
+                      color="primary"
+                      class="flex-shrink-0"
+                      @click.stop="handleSearchItemSpawn(item)"
+                    >
+                      {{ t('tools.tmi.search.spawnOne') }}
+                    </v-btn>
+                  </div>
+                </div>
+                <div
+                  v-else-if="searchLoading"
+                  class="fcc"
+                  :style="{height: `${calculateContainerSize()-180}px`}"
+                >
+                  <v-progress-circular
+                    :size="64"
+                    indeterminate
+                  />
+                </div>
+                <div
+                  v-else
+                  class="d-flex justify-center align-center fill-height text-medium-emphasis"
+                >
+                  {{ t('tools.tmi.search.noResult') }}
+                </div>
+              </template>
+              <template v-else>
+                <template v-if="categoryItems.length > 0">
+                  <div class="items-grid">
+                    <v-tooltip
+                      v-for="item in categoryItems"
+                      :key="item.id"
+                      location="top"
+                    >
+                      <template #activator="{ props }">
+                        <v-img
+                          v-bind="props"
+                          :src="'data:image/png;base64,'+item.image"
+                          class="cursor-pointer tmi-item"
+                          width="64"
+                          height="64"
+                          @click="handleCmd('generate', item.prefab, 1)"
+                          @contextmenu.prevent="handleItemRightClick($event, item)"
+                        >
+                          <template #error>
+                            <div
+                              class="fcc"
+                              style="height: 64px; width: 64px;"
+                            >
+                              <template v-if="globalStore.language === 'zh'">
+                                <span v-if="item.name_zh !== ''">
+                                  {{ item.name_zh }}
+                                </span>
+                                <span v-else>
+                                  {{ item.prefab }}
+                                </span>
+                              </template>
+                              <template v-if="globalStore.language === 'en'">
+                                <span v-if="item.name_en !== ''">
+                                  {{ item.name_en }}
+                                </span>
+                                <span v-else>
+                                  {{ item.prefab }}
+                                </span>
+                              </template>
+                            </div>
+                          </template>
+                        </v-img>
+                      </template>
+                      <span>{{ globalStore.language === 'zh' ? item.name_zh : item.name_en }}</span>
+                    </v-tooltip>
+                  </div>
+                </template>
+                <div
+                  v-else-if="itemsLoading"
+                  class="fcc"
+                  :style="{height: `${calculateContainerSize()-64}px`}"
+                >
+                  <v-progress-circular
+                    :size="64"
+                    indeterminate
+                  />
+                </div>
+                <div
+                  v-else
+                  class="d-flex justify-center align-center fill-height text-medium-emphasis"
+                >
+                  {{ t('global.noData') }}
+                </div>
+              </template>
+            </div>
+            <v-menu
+              v-model="showMenu"
+              :target="[RightClickX, RightClickY]"
+              location-strategy="connected"
+              scrim="false"
+              @focusout="showMenu = false"
+            >
+              <v-list>
+                <v-list-item @click="handleMenuItemClick(5)">
+                  <v-list-item-title>
+                    {{ t('tools.tmi.cardItems.menu.list5') }}
+                  </v-list-item-title>
+                </v-list-item>
+                <v-list-item @click="handleMenuItemClick(10)">
+                  <v-list-item-title>
+                    {{ t('tools.tmi.cardItems.menu.list10') }}
+                  </v-list-item-title>
+                </v-list-item>
+                <v-list-item @click="handleMenuItemClick(99)">
+                  <v-list-item-title>
+                    {{ t('tools.tmi.cardItems.menu.list99') }}
+                  </v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
             <v-pagination
-              v-if="totalPages > 1"
+              v-if="!isSearching && totalPages > 1"
               v-model="page"
               :length="totalPages"
               class="pa-2"
               density="compact"
               @update:model-value="onPageChange"
+            />
+            <v-pagination
+              v-if="isSearching && searchTotalPages > 1"
+              v-model="searchPage"
+              :length="searchTotalPages"
+              class="pa-2"
+              density="compact"
+              @update:model-value="onSearchPageChange"
             />
           </v-card-text>
         </v-card>
@@ -1063,7 +1193,7 @@ import { showSnackbar } from "@/utils/snackbar.js"
 
 const globalStore = useGlobalStore()
 const userStore = useUserStore()
-const { t } = useI18n()
+const { t, te } = useI18n()
 const { mobile } = useDisplay()
 const windowHeight = ref(window.innerHeight)
 const windowWidth = ref(window.innerWidth)
@@ -1112,6 +1242,24 @@ const selectedCategory = ref('')
 const selectWorldID = ref(undefined)
 const selectPlayer = ref()
 
+const SEARCH_HISTORY_KEY = 'dmp_tmi_search_history'
+const SEARCH_HISTORY_LIMIT = 12
+const SEARCH_PAGE_SIZE = 20
+const searchKeyword = ref('')
+const searchItems = ref([])
+const searchTotal = ref(0)
+const searchPage = ref(1)
+const searchLoading = ref(false)
+const searchHistory = ref([])
+let searchRequestSeq = 0
+let searchTimer = null
+
+const isSearching = computed(() => searchKeyword.value.trim() !== '')
+
+const searchTotalPages = computed(() => {
+  return Math.ceil(searchTotal.value / SEARCH_PAGE_SIZE) || 1
+})
+
 const pageSize = computed(() => {
   const gap = 8
   const itemSize = 64 + gap
@@ -1120,8 +1268,8 @@ const pageSize = computed(() => {
   const contentWidth = (windowWidth.value - (mobile.value ? 32 : 350)) * 0.6
   const cols = Math.max(3, Math.floor(contentWidth / itemSize))
 
-  // ~120px for tabs + divider + pagination + padding
-  const rows = Math.max(1, Math.floor((calculateContainerSize() - 120) / itemSize))
+  // ~176px for search field + tabs + divider + pagination + padding
+  const rows = Math.max(1, Math.floor((calculateContainerSize() - 176) / itemSize))
 
   return cols * rows
 })
@@ -1162,6 +1310,164 @@ const handleCategoryClick = () => {
   getCategoryItems()
 }
 
+const itemName = item => {
+  const name = globalStore.language === 'zh' ? item.name_zh : item.name_en
+
+  return name || item.prefab
+}
+
+const categoryLabel = category => {
+  const key = `tools.tmi.categories.${category}`
+
+  return te(key) ? t(key) : category
+}
+
+const loadSearchHistory = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || '[]')
+
+    searchHistory.value = Array.isArray(saved)
+      ? saved.filter(item => typeof item === 'string' && item.trim() !== '').slice(0, SEARCH_HISTORY_LIMIT)
+      : []
+  } catch {
+    searchHistory.value = []
+  }
+}
+
+const saveSearchHistory = () => {
+  try {
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(searchHistory.value.slice(0, SEARCH_HISTORY_LIMIT)))
+  } catch {
+    // localStorage 不可用时忽略，不影响搜索
+  }
+}
+
+const rememberSearch = () => {
+  const keyword = searchKeyword.value.trim()
+
+  if (!keyword) {
+    return
+  }
+
+  searchHistory.value = [keyword, ...searchHistory.value.filter(item => item !== keyword)].slice(0, SEARCH_HISTORY_LIMIT)
+  saveSearchHistory()
+}
+
+const removeHistory = keyword => {
+  searchHistory.value = searchHistory.value.filter(item => item !== keyword)
+  saveSearchHistory()
+}
+
+const clearHistory = () => {
+  searchHistory.value = []
+  saveSearchHistory()
+}
+
+const performSearch = async () => {
+  const keyword = searchKeyword.value.trim()
+
+  if (!keyword) {
+    return
+  }
+
+  const seq = ++searchRequestSeq
+  searchLoading.value = true
+
+  try {
+    const response = await toolsApi.tmi.search.get({
+      keyword: keyword,
+      page: searchPage.value,
+      pageSize: SEARCH_PAGE_SIZE,
+    })
+
+    if (seq !== searchRequestSeq) {
+      return
+    }
+
+    searchItems.value = response.data?.rows || []
+    searchTotal.value = response.data?.total || 0
+  } catch {
+    if (seq === searchRequestSeq) {
+      searchItems.value = []
+      searchTotal.value = 0
+    }
+  } finally {
+    if (seq === searchRequestSeq) {
+      searchLoading.value = false
+    }
+  }
+}
+
+const onSearchInput = value => {
+  clearTimeout(searchTimer)
+  searchRequestSeq++
+
+  if (!String(value || '').trim()) {
+    searchItems.value = []
+    searchTotal.value = 0
+    searchPage.value = 1
+    searchLoading.value = false
+
+    return
+  }
+
+  searchPage.value = 1
+  searchItems.value = []
+  searchTotal.value = 0
+  searchLoading.value = true
+  searchTimer = setTimeout(performSearch, 300)
+}
+
+const applySearch = (remember = false) => {
+  clearTimeout(searchTimer)
+
+  const keyword = searchKeyword.value.trim()
+
+  if (!keyword) {
+    clearSearch()
+
+    return
+  }
+
+  searchKeyword.value = keyword
+
+  if (remember) {
+    rememberSearch()
+  }
+
+  searchPage.value = 1
+  performSearch()
+}
+
+const clearSearch = () => {
+  clearTimeout(searchTimer)
+  searchRequestSeq++
+  searchKeyword.value = ''
+  searchItems.value = []
+  searchTotal.value = 0
+  searchPage.value = 1
+  searchLoading.value = false
+}
+
+const useHistoryKeyword = keyword => {
+  searchKeyword.value = keyword
+  applySearch(true)
+}
+
+const onSearchPageChange = () => {
+  performSearch()
+}
+
+const handleSearchItemClick = item => {
+  rememberSearch()
+  handleCmd('generate', item.prefab, 1)
+}
+
+const handleSearchItemSpawn = item => {
+  rememberSearch()
+  handleCmd('generate', item.prefab, 1)
+}
+
 const handleItemClick = item => {
   // TODO: use item.prefab for subsequent click actions
   console.log('Clicked item:', item.prefab, item)
@@ -1181,6 +1487,9 @@ const handleItemRightClick = (event, item) => {
 
 const handleMenuItemClick = action => {
   if (!rightClickItem.value) return
+  if (isSearching.value) {
+    rememberSearch()
+  }
   handleCmd('generate', rightClickItem.value.prefab, action)
   showMenu.value = false
 }
@@ -1231,6 +1540,7 @@ watch(pageSize, (newVal, oldVal) => {
 
 onMounted(async () => {
   window.addEventListener('resize', handleResize)
+  loadSearchHistory()
   await getBaseInfo()
   await getCategories()
   if (categories.value.length > 0) {
@@ -1240,10 +1550,58 @@ onMounted(async () => {
 })
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
+  clearTimeout(searchTimer)
 })
 </script>
 
 <style scoped>
+.tmi-search {
+  flex-shrink: 0;
+  padding-bottom: 8px;
+}
+
+.tmi-search-history {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tmi-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tmi-search-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.tmi-search-item:hover {
+  background-color: rgba(var(--v-theme-primary), 0.08);
+}
+
+.tmi-search-meta {
+  min-width: 0;
+}
+
+.tmi-search-fallback {
+  height: 48px;
+  width: 48px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.1;
+  text-align: center;
+}
+
 .items-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, 64px);

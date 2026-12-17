@@ -11,16 +11,16 @@
         class="mx-1"
       />
       By <a
-        href="https://github.com/miracleEverywhere"
+        href="https://github.com/bailangvvkruner"
         target="_blank"
         rel="noopener noreferrer"
         class="text-primary ms-1"
-      >miracleEverywhere</a>
+      >bailangvvkruner</a>
     </span>
     <!-- 👉 Footer: right content -->
     <span class="d-md-flex gap-x-4 text-primary d-none">
       <a
-        href="https://github.com/miracleEverywhere/pal-management-platform-api?tab=MIT-1-ov-file"
+        href="https://github.com/bailangvvkruner/dst-management-platform-api/blob/master/LICENSE"
         target="noopener noreferrer"
       >MIT</a>
       <a

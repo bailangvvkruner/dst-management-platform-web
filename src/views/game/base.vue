@@ -359,6 +359,7 @@ const roomSettingToDB = () => {
     webhookSetting: JSON.stringify(roomSettingData.value.webhook),
     playerUpdateModEnable: roomSettingData.value.playerUpdateModEnable,
     roomMetricsEnable: roomSettingData.value.roomMetricsEnable,
+    hideMods: roomSettingData.value.hideMods || 'auto',
   }
 }
 
@@ -413,6 +414,7 @@ const DBToRoomSetting = data => {
     webhook: data.webhookSetting ? JSON.parse(data.webhookSetting) : [],
     playerUpdateModEnable: data.playerUpdateModEnable,
     roomMetricsEnable: data.roomMetricsEnable,
+    hideMods: data.hideMods || 'auto',
   }
 }
 

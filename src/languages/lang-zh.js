@@ -716,7 +716,8 @@ export default {
             name: '启动类型',
             '32-bit': '32位',
             '64-bit': '64位',
-            tip: '游戏的启动类型，默认32位，64位专用服务器处理数据更快，但会带来更多的内存消耗，LuaJIT留给大佬',
+            '32-bit-luajit': '32位 LuaJIT',
+            tip: '游戏的启动类型，默认32位；64位处理数据更快但内存占用更高；32位 LuaJIT 仅对32位服务器启用 LuaJIT 加速；LuaJIT (64-bit) 为64位 LuaJIT',
           },
           webhook: {
             name: 'Webhook 通知',
@@ -759,6 +760,14 @@ export default {
       },
     },
     mod: {
+      hideMode: {
+        label: '隐藏模组',
+        hide: '隐藏',
+        off: '不隐藏',
+        auto: '自动检测',
+        saved: '模组隐藏模式已更新',
+        tip: '隐藏后游戏内服务器列表不显示这些模组，但模组仍然加载（隐藏不等于卸载）；隐藏模式强制隐藏全部模组，自动检测只隐藏客户端不需要下载的模组，不隐藏则恢复显示',
+      },
       download: {
         tabName: '下载模组',
         searchName: '名称',

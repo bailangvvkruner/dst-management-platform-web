@@ -575,7 +575,11 @@
             value="64-bit"
           />
           <v-radio
-            label="LuaJIT"
+            :label="t('game.base.step4.form.startType.32-bit-luajit')"
+            value="32-bit-luajit"
+          />
+          <v-radio
+            label="LuaJIT (64-bit)"
             value="luajit"
           />
         </v-radio-group>

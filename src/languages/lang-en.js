@@ -716,7 +716,8 @@ export default {
             name: 'Game Start Type',
             '32-bit': '32 Bit',
             '64-bit': '64 Bit',
-            tip: 'A 64-bit dedicated server processes data faster but consumes more memory. LuaJIT is for PRO',
+            '32-bit-luajit': '32 Bit LuaJIT',
+            tip: 'Game start type; 32-bit is default, 64-bit processes data faster with more memory, 32-bit LuaJIT enables LuaJIT only for the 32-bit server, LuaJIT (64-bit) uses the 64-bit LuaJIT launcher',
           },
           webhook: {
             name: 'Webhook',
@@ -759,6 +760,14 @@ export default {
       },
     },
     mod: {
+      hideMode: {
+        label: 'Hide Mods',
+        hide: 'Hide',
+        off: 'Show',
+        auto: 'Auto',
+        saved: 'Mod hide mode updated',
+        tip: 'Hidden mods are not shown in the in-game server mod list, but they are still loaded (hiding is not uninstalling). Hide force-hides all mods, Auto only hides mods that clients do not need to download, Show restores visibility',
+      },
       download: {
         tabName: 'Download',
         searchName: 'Name',

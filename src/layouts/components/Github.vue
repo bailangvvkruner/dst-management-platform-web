@@ -4,7 +4,7 @@
     icon="ri-github-line"
     color="default"
     variant="text"
-    href="https://github.com/miracleEverywhere/dst-management-platform-api"
+    href="https://github.com/bailangvvkruner/dst-management-platform-api"
     target="_blank"
     rel="noopener noreferrer"
   />

@@ -828,7 +828,6 @@ export default {
         retry: 'Retry',
         multiDisable: 'Multi-Disable',
         disable: 'Disable',
-        clientModsDisabled: 'Disable Client Mods',
         add: 'Add',
         key: 'Key',
         value: 'Value',

@@ -336,20 +336,7 @@ const enabledModsLoading = ref(false)
 const enabledModIds = computed(() => new Set(enabledMods.value.map(mod => mod.id)))
 const isEnabled = modID => enabledModIds.value.has(modID)
 
-const tableItems = computed(() => [
-  {
-    id: 0,
-    name: t('game.mod.setting.clientModsDisabled'),
-    serverSize: '0',
-    localSize: '0',
-    // eslint-disable-next-line camelcase
-    file_url: '',
-    // eslint-disable-next-line camelcase
-    preview_url: '',
-    selectable: false,
-  },
-  ...downloadedMods.value,
-])
+const tableItems = computed(() => downloadedMods.value)
 
 const headers = [
   { key: 'preview_url', title: t('game.mod.add.preview') },
@@ -425,7 +412,7 @@ const configMod = ref({})
 const configDialogHeight = ref(400)
 
 const openConfigDialog = mod => {
-  if (!mod || mod.id === 0) return
+  if (!mod) return
 
   configMod.value = mod
   configDialogHeight.value = Math.max(260, Math.min(560, window.innerHeight - 320))
@@ -657,8 +644,6 @@ const openPreDownloadDialog = () => {
   modList.value = []
   fetchEnabledMods().then(responseData => {
     for (const mod of responseData) {
-      if (mod.id <= 0) continue
-
       modList.value.push({
         id: mod.id,
         name: mod.name,
@@ -723,8 +708,6 @@ const multiDelete = () => {
   }
 
   for (const mod of selectedMods.value) {
-    if (mod.id <= 0) continue
-
     reqForm.mods.push({
       id: mod.id,
       // eslint-disable-next-line camelcase

@@ -828,7 +828,6 @@ export default {
         retry: '重试',
         multiDisable: '批量禁用',
         disable: '禁用',
-        clientModsDisabled: '禁本地模组',
         add: '添加一条',
         key: '键',
         value: '值',

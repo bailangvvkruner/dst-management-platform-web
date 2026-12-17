@@ -16,7 +16,6 @@
 
     <template #item.preview_url="{ item }">
       <v-img
-        v-if="item.id !== 0"
         :src="item.preview_url"
         :width="100"
         cover
@@ -33,15 +32,6 @@
           </div>
         </template>
       </v-img>
-      <v-img
-        v-else
-        :src="clientModsOffIcon"
-        :width="100"
-        cover
-        rounded
-        aspect-ratio="1"
-        class="ma-2"
-      />
     </template>
     <template #item.name="{ item }">
       <v-chip
@@ -65,7 +55,6 @@
     </template>
     <template #item.configure="{ item }">
       <v-btn
-        :disabled="item.id === 0"
         color="info"
         icon="ri-settings-3-line"
         variant="text"
@@ -75,65 +64,40 @@
     </template>
     <template #item.serverSize="{ item, value }">
       <v-chip
-        v-if="item.id !== 0"
         label
         color="primary"
       >
         {{ formatBytes(parseInt(value)) }}
       </v-chip>
-      <v-chip
-        v-else
-        label
-        color="primary"
-      >
-        -
-      </v-chip>
     </template>
     <template #item.id="{ item }">
       <v-chip
-        v-if="item.id !== 0"
         label
       >
         {{ item.id }}
       </v-chip>
-      <v-chip
-        v-else
-        label
-      >
-        -
-      </v-chip>
     </template>
     <template #item.update="{ item }">
-      <template v-if="item.id !== 0">
-        <v-chip
-          v-if="item.file_url !== ''"
-          label
-        >
-          {{ t('game.mod.add.notUGC') }}
-        </v-chip>
-        <v-chip
-          v-if="item.file_url === '' && item.serverSize === item.localSize"
-          label
-          color="success"
-        >
-          {{ t('game.mod.add.needNoUpdate') }}
-        </v-chip>
-        <v-chip
-          v-if="item.file_url === '' && item.serverSize !== item.localSize"
-          label
-          color="error"
-        >
-          {{ t('game.mod.add.needUpdate') }}
-        </v-chip>
-      </template>
-      <template v-else>
-        <v-chip
-          label
-          color="info"
-        >
-          -
-        </v-chip>
-      </template>
+      <v-chip
+        v-if="item.file_url !== ''"
+        label
+      >
+        {{ t('game.mod.add.notUGC') }}
+      </v-chip>
+      <v-chip
+        v-if="item.file_url === '' && item.serverSize === item.localSize"
+        label
+        color="success"
+      >
+        {{ t('game.mod.add.needNoUpdate') }}
+      </v-chip>
+      <v-chip
+        v-if="item.file_url === '' && item.serverSize !== item.localSize"
+        label
+        color="error"
+      >
+        {{ t('game.mod.add.needUpdate') }}
+      </v-chip>
     </template>
     <template #item.actions="{ item }">
       <v-btn
@@ -177,7 +141,6 @@
               </v-list-item-title>
             </v-list-item>
             <v-list-item
-              v-if="item.id !== 0"
               class="text-info"
               @click="handleAction('configure', item)"
             >
@@ -192,7 +155,6 @@
               </v-list-item-title>
             </v-list-item>
             <v-list-item
-              v-if="item.id !== 0"
               :disabled="modUpdateLoading"
               class="text-info"
               @click="handleAction('update', item)"
@@ -208,7 +170,6 @@
               </v-list-item-title>
             </v-list-item>
             <v-list-item
-              v-if="item.id !== 0"
               :disabled="deleteModLoading"
               class="text-error"
               @click="handleAction('delete', item)"
@@ -231,7 +192,6 @@
 </template>
 
 <script setup>
-import clientModsOffIcon from "@images/svg/client-mods-off.svg?url"
 import { formatBytes } from "@/utils/tools"
 import { useI18n } from "vue-i18n"
 import { computed } from "vue"

@@ -2540,7 +2540,7 @@ export default {
     },
     platform: {
       bannedMods: '支持逗号、空格或换行分隔，例如：123456, 789012',
-      proxy: '例如：https://ghfast.top/',
+      proxy: '例如：https://gh-proxy.com/',
       customStartup: '输入自定义启动命令前缀',
       autoUpdateTime: '例如：04:00:00',
       webhookName: '例如：开服通知',

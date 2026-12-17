@@ -248,7 +248,7 @@ const ROLLBACK_MIN_ELAPSED = 10
 const RELOAD_DELAY = 3
 
 // 默认加速节点，留空表示直连 GitHub
-const DEFAULT_PROXY = 'https://ghfast.top/'
+const DEFAULT_PROXY = ''
 
 const PROXY_PATTERN = /^https?:\/\/[^\s?#]+$/i
 

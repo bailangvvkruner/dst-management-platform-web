@@ -388,7 +388,7 @@ const pluginConfigs = {
     installProxy: false,
   },
   'ai_chat': {
-    defaultProxy: 'https://ghfast.top/',
+    defaultProxy: '',
     actions: {
       update: false,
     },

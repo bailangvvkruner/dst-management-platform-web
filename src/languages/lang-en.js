@@ -2538,7 +2538,7 @@ export default {
     },
     platform: {
       bannedMods: 'Separate by commas, spaces or newlines, e.g. 123456, 789012',
-      proxy: 'e.g. https://ghfast.top/',
+      proxy: 'e.g. https://gh-proxy.com/',
       customStartup: 'Enter a custom startup command prefix',
       autoUpdateTime: 'e.g. 04:00:00',
       webhookName: 'e.g. Server started',
